@@ -68,7 +68,7 @@
 
 ### Open Source Contributions
 
-**178 merged PRs across 24 repositories**, including $`\color{#F97316}\textsf{openclaw}`$, $`\color{#EA4B71}\textsf{n8n}`$, $`\color{#EAB308}\textsf{Transformers}`$, $`\color{#2E9C8A}\textsf{LangChain}`$, $`\color{#76B900}\textsf{NVIDIA}`$, $`\color{#A2AAAD}\textsf{Apple}`$ and $`\color{#FFA800}\textsf{TensorFlow}`$. Mostly bug fixes; each card below says how the bug was reproduced and how the fix was proven.
+**179 merged PRs across 25 repositories**, including $`\color{#F97316}\textsf{openclaw}`$, $`\color{#EA4B71}\textsf{n8n}`$, $`\color{#EAB308}\textsf{Transformers}`$, $`\color{#2E9C8A}\textsf{LangChain}`$, $`\color{#76B900}\textsf{NVIDIA}`$, $`\color{#A2AAAD}\textsf{Apple}`$ and $`\color{#FFA800}\textsf{TensorFlow}`$. Mostly bug fixes; each card below says how the bug was reproduced and how the fix was proven.
 
 <details>
 <summary><b><a href="https://github.com/openclaw/openclaw">openclaw/openclaw</a></b> &nbsp;<img src="https://img.shields.io/github/stars/openclaw/openclaw?style=social" alt="stars" valign="middle"> &nbsp;&middot;&nbsp; 65 merged</summary>
@@ -304,7 +304,7 @@ The file` here ([PR #115743](https://github.com/openclaw/openclaw/pull/115743))
 </details>
 
 <details>
-<summary><b><a href="https://github.com/apple">Apple</a></b> &nbsp;&middot;&nbsp; embedding-atlas &middot; coremltools &nbsp;&middot;&nbsp; 7 merged</summary>
+<summary><b><a href="https://github.com/apple">Apple</a></b> &nbsp;&middot;&nbsp; embedding-atlas &middot; coremltools &middot; coreai-models &nbsp;&middot;&nbsp; 8 merged</summary>
 <br>
 <blockquote>
 
@@ -326,6 +326,14 @@ The file` here ([PR #115743](https://github.com/openclaw/openclaw/pull/115743))
 <br>
 
 - **Every grouped-query-attention model failed to convert to Core ML**: PyTorch 2.5 added `enable_gqa=True` to `F.scaled_dot_product_attention` so key/value can carry fewer heads than query, and Hugging Face transformers now takes that path by default for Llama 3, Mistral, Qwen and Gemma whenever there is no explicit attention mask. The converter never read the argument, so key/value reached the MIL op with the wrong head count and conversion died with `query, key, value must have a same batch dimension` on the fused iOS18 op, or a matmul shape mismatch on the pre-iOS18 decomposition. Fixed by parsing the flag on both frontends (TorchScript serialises it as the eighth positional input, torch.export leaves it in kwargs) and repeat-interleaving the key/value heads before either lowering runs: repeat-interleave rather than tile, since `head0,head0,head1,head1` and `head0,head1,head0,head1` give different attention outputs and only the former matches PyTorch's `repeat_kv`. Covered across four head ratios, both backends, all three frontends, fused and decomposed targets, and dynamic batch/sequence dims, with the smallest ratio where tile and repeat-interleave disagree pinning the semantics. Verified without an Apple device by evaluating the emitted MIL program in NumPy against PyTorch eager. Merged unchanged after one review question ([PR #2855](https://github.com/apple/coremltools/pull/2855))
+
+</details>
+
+<details>
+<summary><b><a href="https://github.com/apple/coreai-models">apple/coreai-models</a></b> &nbsp;<img src="https://img.shields.io/github/stars/apple/coreai-models?style=social" alt="stars" valign="middle"> &nbsp;&middot;&nbsp; 1 merged</summary>
+<br>
+
+- **Long-context checkpoints exported with the wrong positional encoding, and nothing said so**: six LLM loaders (Mistral and OLMo 2 on macOS and iOS, Mixtral on macOS, Qwen3 on iOS) built default RoPE without ever reading `rope_scaling`, so a checkpoint carrying the YaRN block the Qwen3 model card recommends for long context loaded cleanly and then produced logits that drifted from Hugging Face. The Qwen2, Qwen3 (macOS) and Qwen3-MoE loaders already refused such configs with `is_default_rope_scaling`; the fix gives the six siblings that missed it the same guard, so a scaled-RoPE config now stops at export with `unsupported rope_scaling: ...` instead of shipping a silently wrong model, while default-RoPE configs behave exactly as before. Found by comparing every loader against Hugging Face logits on small random checkpoints (the repro script is in the issue), and covered with one YaRN-refusal test per loader, all six failing on `main` before the fix. Approved without changes and merged two days after opening ([PR #630](https://github.com/apple/coreai-models/pull/630))
 
 </details>
 
