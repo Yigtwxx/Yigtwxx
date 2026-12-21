@@ -16,10 +16,10 @@
 
 ### What I'm Building
 
-- **[sepia](https://github.com/Yigtwxx/sepia):** Your terminal canvas. Describe a picture in one window and watch it appear as colored text in a second one.
-- **[J.A.R.V.I.S](https://github.com/Yigtwxx/J.A.R.V.I.S):** Your OSINT analyst. It searches the open web and writes the full report for you, using local models only.
-- **[OracleX](https://github.com/Yigtwxx/OracleX):** Your trading desk. A local Llama reads market news and scores signals for crypto and stocks.
 - **[spiyweb](https://github.com/Yigtwxx/spiyweb):** Your retrieval web. The query spreads through the vector graph like a spider web, lighting up multi-hop answers that top-k misses.
+- **[proofpath](https://github.com/Yigtwxx/proofpath):** Your fact-checker. It checks that the sources behind a claim exist, are not retracted and actually say what the claim says, offline-first.
+- **[OracleX](https://github.com/Yigtwxx/OracleX):** Your trading desk. A local Llama reads market news and scores signals for crypto and stocks.
+- **[J.A.R.V.I.S](https://github.com/Yigtwxx/J.A.R.V.I.S):** Your OSINT analyst. It searches the open web and writes the full report for you, using local models only.
 - **[awesome-rag-production](https://github.com/Yigtwxx/awesome-rag-production):** Maintainer. A curated list of RAG tools that hold up in production.
 
 <img width="100%" height="1" src="https://raw.githubusercontent.com/Yigtwxx/Yigtwxx/main/assets/divider.svg" alt="" />
