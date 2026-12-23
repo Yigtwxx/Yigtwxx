@@ -68,7 +68,7 @@
 
 ### Open Source Contributions
 
-**179 merged PRs across 25 repositories**, including $`\color{#F97316}\textsf{openclaw}`$, $`\color{#EA4B71}\textsf{n8n}`$, $`\color{#EAB308}\textsf{Transformers}`$, $`\color{#2E9C8A}\textsf{LangChain}`$, $`\color{#76B900}\textsf{NVIDIA}`$, $`\color{#A2AAAD}\textsf{Apple}`$ and $`\color{#FFA800}\textsf{TensorFlow}`$. Mostly bug fixes; each card below says how the bug was reproduced and how the fix was proven.
+**180 merged PRs across 25 repositories**, including $`\color{#F97316}\textsf{openclaw}`$, $`\color{#EA4B71}\textsf{n8n}`$, $`\color{#EAB308}\textsf{Transformers}`$, $`\color{#2E9C8A}\textsf{LangChain}`$, $`\color{#76B900}\textsf{NVIDIA}`$, $`\color{#A2AAAD}\textsf{Apple}`$ and $`\color{#FFA800}\textsf{TensorFlow}`$. Mostly bug fixes; each card below says how the bug was reproduced and how the fix was proven.
 
 <details>
 <summary><b><a href="https://github.com/openclaw/openclaw">openclaw/openclaw</a></b> &nbsp;<img src="https://img.shields.io/github/stars/openclaw/openclaw?style=social" alt="stars" valign="middle"> &nbsp;&middot;&nbsp; 65 merged</summary>
@@ -304,7 +304,7 @@ The file` here ([PR #115743](https://github.com/openclaw/openclaw/pull/115743))
 </details>
 
 <details>
-<summary><b><a href="https://github.com/apple">Apple</a></b> &nbsp;&middot;&nbsp; embedding-atlas &middot; coremltools &middot; coreai-models &nbsp;&middot;&nbsp; 8 merged</summary>
+<summary><b><a href="https://github.com/apple">Apple</a></b> &nbsp;&middot;&nbsp; embedding-atlas &middot; coremltools &middot; coreai-models &nbsp;&middot;&nbsp; 9 merged</summary>
 <br>
 <blockquote>
 
@@ -330,10 +330,11 @@ The file` here ([PR #115743](https://github.com/openclaw/openclaw/pull/115743))
 </details>
 
 <details>
-<summary><b><a href="https://github.com/apple/coreai-models">apple/coreai-models</a></b> &nbsp;<img src="https://img.shields.io/github/stars/apple/coreai-models?style=social" alt="stars" valign="middle"> &nbsp;&middot;&nbsp; 1 merged</summary>
+<summary><b><a href="https://github.com/apple/coreai-models">apple/coreai-models</a></b> &nbsp;<img src="https://img.shields.io/github/stars/apple/coreai-models?style=social" alt="stars" valign="middle"> &nbsp;&middot;&nbsp; 2 merged</summary>
 <br>
 
 - **Long-context checkpoints exported with the wrong positional encoding, and nothing said so**: six LLM loaders (Mistral and OLMo 2 on macOS and iOS, Mixtral on macOS, Qwen3 on iOS) built default RoPE without ever reading `rope_scaling`, so a checkpoint carrying the YaRN block the Qwen3 model card recommends for long context loaded cleanly and then produced logits that drifted from Hugging Face. The Qwen2, Qwen3 (macOS) and Qwen3-MoE loaders already refused such configs with `is_default_rope_scaling`; the fix gives the six siblings that missed it the same guard, so a scaled-RoPE config now stops at export with `unsupported rope_scaling: ...` instead of shipping a silently wrong model, while default-RoPE configs behave exactly as before. Found by comparing every loader against Hugging Face logits on small random checkpoints (the repro script is in the issue), and covered with one YaRN-refusal test per loader, all six failing on `main` before the fix. Approved without changes and merged two days after opening ([PR #630](https://github.com/apple/coreai-models/pull/630))
+- **Mixture-of-experts fine-tunes lost their attention biases or their sliding window on the way to Core AI, and the loader said nothing**: the macOS Qwen3-MoE loader hardcoded `bias=False` and loaded with `strict=False`, so a checkpoint trained with `attention_bias=True` had its q/k/v/o biases dropped without an error, and neither it nor Mixtral read `sliding_window`, so both ran full causal attention where Hugging Face masks everything outside the window. A third field, `mlp_only_layers`, failed with a bare `Parameters not loaded` that never said why. The fix fuses the q/k/v biases into `qkv_proj` and keeps the `o_proj` one, passes the window to SDPA when it is narrower than the context, and builds a dense MLP for the listed layers, by the same rule Hugging Face uses. The official Qwen3-MoE and Mixtral configs I checked leave all three at their defaults and build the same model as before, so this only hit fine-tunes and custom configs, which the issue said up front. Found by comparing logits on small random checkpoints (off by up to 0.80 before the fix), with the biases drawn away from zero because Hugging Face zero-initialises them and a dropped zero bias still matches; four logit-parity tests, all failing on `main` before the fix. A contributor confirmed the bug on the issue and welcomed a PR, which was approved without changes the day it was opened ([PR #675](https://github.com/apple/coreai-models/pull/675))
 
 </details>
 
